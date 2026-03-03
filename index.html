@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Validation</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  width: 350px;
+  padding: 30px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  color: white;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 10px;
+  outline: none;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #fff;
+  color: #764ba2;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #f1f1f1;
+}
+
+.toggle {
+  text-align: center;
+  margin-top: 15px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.error {
+  color: #ffb3b3;
+  font-size: 13px;
+}
+
+.success {
+  color: #b3ffcc;
+  text-align: center;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2 id="formTitle">Form Validation</h2>
+
+  <form id="form">
+    <div id="nameField">
+      <input type="text" id="name" placeholder="Full Name">
+      <div class="error" id="nameError"></div>
+    </div>
+
+    <input type="email" id="email" placeholder="Email">
+    <div class="error" id="emailError"></div>
+
+    <input type="password" id="password" placeholder="Password">
+    <div class="error" id="passwordError"></div>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <div class="success" id="message"></div>
+
+  <div class="toggle" onclick="toggleForm()">
+    Already have an account? Login
+  </div>
+</div>
+
+<script>
+let isLogin = false;
+
+function toggleForm() {
+  isLogin = !isLogin;
+  document.getElementById("formTitle").innerText = isLogin ? "Login" : "Form Validation";
+  document.getElementById("nameField").style.display = isLogin ? "none" : "block";
+  document.querySelector(".toggle").innerText =
+    isLogin ? "Don't have an account? Register" : "Already have an account? Login";
+  document.getElementById("message").innerText = "";
+}
+
+document.getElementById("form").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  let valid = true;
+
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  document.getElementById("nameError").innerText = "";
+  document.getElementById("emailError").innerText = "";
+  document.getElementById("passwordError").innerText = "";
+  document.getElementById("message").innerText = "";
+
+  if (!isLogin && name.length < 3) {
+    document.getElementById("nameError").innerText =
+      "Name must be at least 3 characters.";
+    valid = false;
+  }
+
+  if (!email.includes("@") || !email.includes(".")) {
+    document.getElementById("emailError").innerText =
+      "Enter a valid email.";
+    valid = false;
+  }
+
+  if (password.length < 6) {
+    document.getElementById("passwordError").innerText =
+      "Password must be at least 6 characters.";
+    valid = false;
+  }
+
+  if (!valid) return;
+
+  if (!isLogin) {
+    const user = { name, email, password };
+    localStorage.setItem("user", JSON.stringify(user));
+    document.getElementById("message").innerText = "Registration Successful!";
+  } else {
+    fetch("data:application/json," + 
+      encodeURIComponent(localStorage.getItem("user")))
+    .then(response => response.json())
+    .then(data => {
+      if (data && data.email === email && data.password === password) {
+        document.getElementById("message").innerText = "Login Successful!";
+      } else {
+        document.getElementById("message").innerText = "Invalid Credentials!";
+      }
+    })
+    .catch(() => {
+      document.getElementById("message").innerText = "No user registered!";
+    });
+  }
+});
+</script>
+
+</body>
+</html>
